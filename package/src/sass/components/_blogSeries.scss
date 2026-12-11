@@ -166,6 +166,14 @@ a.blogChip:hover { background: darken($chip-bg, 4%); }
 
   @media (max-width: $bp-medium) { grid-template-columns: 1fr; }
 
+  &__date {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 400;
+    color: $color-grey-light-2;
+  }
+
   &__row {
     display: flex;
     justify-content: space-between;
