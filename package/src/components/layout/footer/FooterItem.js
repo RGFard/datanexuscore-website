@@ -1,5 +1,6 @@
 import React from "react";
 import FooterItemList from "./FooterItemList";
+import { LINKEDIN_URL } from "../../../utils/seo";
 
 const FooterItem = ({ siteMetadata, icons, services = [] }) => {
   const { quickMenu, followUs } = siteMetadata;
@@ -9,10 +10,15 @@ const FooterItem = ({ siteMetadata, icons, services = [] }) => {
     url: service.url,
   }));
 
+  // Only LinkedIn is shown under "follow us": the company has no X, YouTube,
+  // Facebook or Instagram pages yet, and icons that go nowhere look unfinished.
+  const linkedin = (followUs ?? []).find(item => /linkedin/i.test(item?.name ?? ""));
+  const socialLinks = [{ name: linkedin?.name ?? "linkedin", url: LINKEDIN_URL }];
+
   const footerItems = [
     { title: "quick menu", type: "text", list: quickMenu },
     { title: "services", type: "text", list: normalizedServices },
-    { title: "follow us", type: "icon", list: followUs },
+    { title: "follow us", type: "icon", list: socialLinks },
   ];
 
   return footerItems.map((footerItem, index) => {

@@ -21,7 +21,11 @@ const FooterItemList = ({ list = [], icons, type }) => {
 
             return (
                 <div className="footer__item-caption" key={index}>
-                    <Link to={url} className="footer__item-caption--link">{item}</Link>
+                    {/^https?:\/\//.test(url) ? (
+                        <a href={url} target="_blank" rel="noopener noreferrer" aria-label={tooltipItem} className="footer__item-caption--link">{item}</a>
+                    ) : (
+                        <Link to={url} className="footer__item-caption--link">{item}</Link>
+                    )}
                     <span className="footer__item-caption--tooltip">{tooltipItem}</span>
                 </div>
             );
