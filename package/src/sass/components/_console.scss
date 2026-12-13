@@ -289,3 +289,12 @@
   margin-left: 40px;
   text-align: left;
 }
+
+// On the sign-in page the white card scrolls behind the see-through white menu
+// bar, white on white, so it looked as if it sat on top of the menu. Tint and blur
+// the bar there so the card reads as passing underneath, like content on other pages.
+.container:has(.consoleLogin) .header {
+  background-color: rgba(222, 227, 232, 0.8);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
