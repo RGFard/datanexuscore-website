@@ -61,9 +61,9 @@ const Layout = ({ children, location }) => (
 );
 
 const LayoutBody = ({ children, location }) => {
-  // Signed in to the Console, the page works like an app: its own short menu
-  // (Dashboard + the user) and no site footer. The sign-in page itself keeps the
-  // normal site menu and footer, since nobody is signed in yet.
+  // Signed in to the Console, the page works like an app with its own short menu
+  // (Dashboard + the user). The sign-in page itself keeps the normal site menu,
+  // since nobody is signed in yet. Both keep the footer, below the first screen.
   const { status } = useAuth();
   const consoleMode = isConsolePath(location?.pathname) && status === "signedIn";
   const data = useStaticQuery(query);
@@ -108,12 +108,10 @@ const LayoutBody = ({ children, location }) => {
             {children}
           </main>
 
-          {!consoleMode && (
-            <Footer
-              siteMetadata={siteMetadata}
-              icons={icons}
-            />
-          )}
+          <Footer
+            siteMetadata={siteMetadata}
+            icons={icons}
+          />
         </div>
       </CaptionContext.Provider>
     </SiteMetadataContext.Provider>

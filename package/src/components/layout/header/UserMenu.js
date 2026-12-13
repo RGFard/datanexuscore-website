@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "gatsby";
 
 import { useAuth } from "../../../context/AuthContext";
 
@@ -10,9 +11,11 @@ const UserMenu = ({ className = "" }) => {
 
     return (
         <div className={`userMenu ${className}`}>
-            <span className="userMenu__avatar" title={user?.email} aria-label={`Signed in as ${user?.email}`}>
+            {/* The avatar always leads back to the Console dashboard. */}
+            <Link to="/console/" className="userMenu__avatar" title={`${user?.email} · Dashboard`}
+                aria-label={`Signed in as ${user?.email}. Go to your dashboard`}>
                 {initial}
-            </span>
+            </Link>
             <button type="button" className="userMenu__signout" onClick={signOut}>
                 Sign out
             </button>
