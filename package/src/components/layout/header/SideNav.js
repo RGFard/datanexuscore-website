@@ -11,7 +11,10 @@ const SideNav = ({ siteMetadata, consoleMode }) => {
 
   // Same rules as the top menu: only "Home" inside the Console, and the Console
   // item becomes "Sign out" while someone is signed in.
-  const items = (consoleMode ? [{ name: "Home", url: "/" }] : quickMenu).map((item) =>
+  const consoleItems = signedIn
+    ? [{ name: "Dashboard", url: CONSOLE_PATH }, { name: "Home", url: "/" }]
+    : [{ name: "Home", url: "/" }];
+  const items = (consoleMode ? consoleItems : quickMenu).map((item) =>
     item?.type === "button" ? { ...item, url: CONSOLE_PATH } : item
   );
 

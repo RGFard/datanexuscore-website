@@ -11,9 +11,11 @@ const TopNav = ({ siteMetadata, consoleMode }) => {
     const { status } = useAuth();
     const signedIn = status === "signedIn";
 
-    // Inside the Console only "Home" is offered; it leads back to the full site.
+    // Inside the Console the public menu is gone: signed in, there's a single
+    // "Dashboard" item (the logo still leads back to the site); on the sign-in
+    // card, just "Home".
     const quickMenu = consoleMode
-        ? [{ name: "Home", url: "/" }]
+        ? [signedIn ? { name: "Dashboard", url: CONSOLE_PATH } : { name: "Home", url: "/" }]
         : siteMetadata?.quickMenu ?? [];
 
     return (
