@@ -91,7 +91,7 @@ const BlogTemplate = ({ data, pageContext }) => {
 
       <main className="template2">
         {videoUrl ? (
-          <div className="template2">
+          <div>
             <Video src={videoUrl} dark />
           </div>
         ) : (
