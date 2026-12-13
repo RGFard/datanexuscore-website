@@ -87,6 +87,9 @@ svg {
   min-height: 100vh;
 
   grid-template-rows: auto 1fr auto;
+  // Safety net: nothing may make the page scroll sideways on phones.
+  // "clip" (unlike "hidden") keeps the sticky header working.
+  overflow-x: clip;
   grid-template-columns:
     [full-start] minmax(1rem, 1fr) [center-start] repeat(2, [col-start] minmax(45%, 1fr) [col-end]) [center-end] minmax(1rem, 1fr) [full-end];
 

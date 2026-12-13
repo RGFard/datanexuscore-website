@@ -54,7 +54,7 @@ const ServiceTemplate = ({ data }) => {
 
       <main className="template2">
         {videoUrl ? (
-          <div className="template2">
+          <div>
             <Video src={videoUrl} dark={!isLightVideo} />
           </div>
         ) : (

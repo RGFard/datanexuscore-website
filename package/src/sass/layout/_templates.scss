@@ -1,6 +1,7 @@
 .template1 {
   height: 90vh;
-  width: 100vw;
+  // 100% (not 100vw) so the page is not wider than the phone screen.
+  width: 100%;
 
   display: flex;
   justify-content: center;
@@ -19,8 +20,17 @@
 }
 
 .template2 {
+  // Cancel .container__main's side padding so headers run edge to edge.
+  // Must match that padding exactly, or the page gets wider than the screen
+  // (Safari uses a smaller padding, see _base.scss).
   margin-left: -5rem;
   margin-right: -5rem;
+
+  // Safari only
+  @supports (-webkit-hyphens: none) {
+    margin-left: -2rem;
+    margin-right: -2rem;
+  }
 
   &__section {
     width: 100%;
@@ -39,13 +49,6 @@
 
         &--dark {
           filter: brightness(70%);
-        }
-
-        // Safari only
-        @supports (-webkit-hyphens: none) {
-          @media only screen and (max-width: $bp-xsmall) {
-            grid-column: center-start / center-end;
-          }
         }
       }
 
