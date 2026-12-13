@@ -56,6 +56,13 @@
     &--last {
       flex: 2;
       align-self: center;
+
+      // The Console button is in the side menu on narrow screens. Hide the
+      // whole item: "a.btn__specs" (display: inline-flex) outranks the
+      // display: none on the button class itself.
+      @media only screen and (max-width: $bp-medium) {
+        display: none;
+      }
     }
 
     &-link {
