@@ -1,8 +1,19 @@
 import React from "react";
 import { Link } from "gatsby";
 
-const SideNav = ({ siteMetadata }) => {
+import { useAuth } from "../../../context/AuthContext";
+import { CONSOLE_PATH } from "./TopNav";
+
+const SideNav = ({ siteMetadata, consoleMode }) => {
   const { quickMenu = [] } = siteMetadata;
+  const { status, signOut } = useAuth();
+  const signedIn = status === "signedIn";
+
+  // Same rules as the top menu: only "Home" inside the Console, and the Console
+  // item becomes "Sign out" while someone is signed in.
+  const items = (consoleMode ? [{ name: "Home", url: "/" }] : quickMenu).map((item) =>
+    item?.type === "button" ? { ...item, url: CONSOLE_PATH } : item
+  );
 
   const closeNav = () => {
     const checkbox = document.getElementById("navi-toggle");
@@ -34,17 +45,33 @@ const SideNav = ({ siteMetadata }) => {
 
       <nav className="sidenav__nav">
         <ul className="sidenav__list">
-          {quickMenu.map((item, index) => (
-            <li key={`${item.url}-${index}`} className="sidenav__item">
-              <Link
-                to={item.url}
-                className="sidenav__link"
-                onClick={closeNav}
+          {items
+            .filter((item) => !(signedIn && item?.type === "button"))
+            .map((item, index) => (
+              <li key={`${item.url}-${index}`} className="sidenav__item">
+                <Link
+                  to={item.url}
+                  className="sidenav__link"
+                  onClick={closeNav}
+                >
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+          {signedIn && (
+            <li className="sidenav__item">
+              <button
+                type="button"
+                className="sidenav__link sidenav__link--button"
+                onClick={() => {
+                  closeNav();
+                  signOut();
+                }}
               >
-                {item.name}
-              </Link>
+                Sign out
+              </button>
             </li>
-          ))}
+          )}
         </ul>
       </nav>
     </aside>

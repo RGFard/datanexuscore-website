@@ -34,6 +34,10 @@ jobs:
           GATSBY_SECRET_PHRASE: ${{ secrets.GATSBY_SECRET_PHRASE }}
           GATSBY_FORMSPREE_FORM_ID_ENCRYPTED: ${{ secrets.GATSBY_FORMSPREE_FORM_ID_ENCRYPTED }}
           GATSBY_RECAPTCHA_SITE_KEY: ${{ secrets.GATSBY_RECAPTCHA_SITE_KEY }}
+          # Console sign-in (Amazon Cognito). Public ids, not passwords. If they
+          # aren't set, /console/ says sign-in isn't switched on yet.
+          GATSBY_COGNITO_USER_POOL_ID: ${{ secrets.GATSBY_COGNITO_USER_POOL_ID }}
+          GATSBY_COGNITO_CLIENT_ID: ${{ secrets.GATSBY_COGNITO_CLIENT_ID }}
 
       - uses: shinyinc/action-aws-cli@v1.2
       # Pages and page data must be re-checked on every visit, or returning visitors

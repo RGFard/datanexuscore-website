@@ -1,0 +1,277 @@
+// Console: sign-in card, signed-in area, and the avatar/Sign out in the menu.
+// Sizes are in px on purpose (root font size is 30% and differs in Safari).
+
+.userMenu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: $font-primary;
+
+  &__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: $color-secondary;
+    color: $color-white;
+    font-weight: 800;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__signout {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: #666;
+    background: $color-white;
+    border: 1.5px solid #d5dbe1;
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+
+    &:hover { border-color: $color-secondary; color: $color-secondary; }
+  }
+}
+
+.sidenav__link--button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 7rem;
+  font-weight: 300;
+  padding: 1rem 2rem;
+  color: $color-black;
+  text-transform: uppercase;
+}
+
+.consoleLogin {
+  min-height: 640px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  font-family: $font-primary;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(12, 169, 197, 0.18) 0, transparent 45%),
+    radial-gradient(circle at 50% 35%, #13405a 0, #0b1b2e 55%, #070f1c 100%);
+
+  &__loading { color: #9fd8e4; font-size: 18px; }
+
+  &__card {
+    width: 100%;
+    max-width: 420px;
+    background: $color-white;
+    border-radius: 20px;
+    padding: 38px 40px 30px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+
+    @media (max-width: $bp-small) { padding: 30px 22px 24px; }
+  }
+
+  &__title { font-size: 30px; color: #222; text-align: center; font-weight: 700; }
+  &__sub { font-size: 16px; color: #777; text-align: center; margin: 6px 0 24px; line-height: 1.4; }
+
+  &__field {
+    display: block;
+    margin-bottom: 16px;
+
+    span { display: block; font-size: 14px; font-weight: 700; color: #444; margin-bottom: 6px; }
+
+    input {
+      width: 100%;
+      height: 48px;
+      border: 1.5px solid #d5dbe1;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 16px; // 16px stops iPhone Safari zooming in on focus
+      color: #333;
+
+      &:focus { outline: none; border-color: $color-secondary; box-shadow: 0 0 0 3px rgba(12, 169, 197, 0.15); }
+    }
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #666;
+    margin: -4px 0 20px;
+  }
+
+  &__keep {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  &__link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: $color-secondary;
+    cursor: pointer;
+  }
+
+  &__submit {
+    width: 100%;
+    height: 50px;
+    border: none;
+    border-radius: 12px;
+    background: $color-secondary;
+    color: $color-white;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(12, 169, 197, 0.35);
+
+    &:disabled { opacity: 0.6; cursor: default; }
+  }
+
+  &__note {
+    font-size: 14px;
+    color: #777;
+    text-align: center;
+    margin-top: 20px;
+    line-height: 1.5;
+
+    a { color: $color-secondary; font-weight: 700; text-decoration: none; }
+  }
+
+  &__lock { font-size: 12.5px; color: #9aa; text-align: center; margin-top: 14px; }
+
+  &__error, &__notice {
+    font-size: 14px;
+    line-height: 1.45;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+  }
+  &__error { color: #a3261b; background: #fdecea; }
+  &__notice { color: #16694f; background: #e6f7f0; }
+}
+
+.consoleApp {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  min-height: 640px;
+  font-family: $font-primary;
+
+  @media (max-width: $bp-medium) { grid-template-columns: 1fr; }
+
+  &__side {
+    background: #0b1b2e;
+    padding: 26px 18px;
+
+    @media (max-width: $bp-medium) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 14px; }
+  }
+
+  &__sideTitle {
+    color: $color-white;
+    opacity: 0.6;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    margin: 0 10px 12px;
+
+    @media (max-width: $bp-medium) { display: none; }
+  }
+
+  &__sideItem {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    font-family: inherit;
+    font-size: 16px;
+    color: #9fb4c4;
+    cursor: pointer;
+
+    &:hover { color: $color-white; }
+    &.is-on { background: #13405a; color: $color-white; font-weight: 700; }
+    &--gap { margin-top: 20px; }
+
+    @media (max-width: $bp-medium) { width: auto; margin: 0; &--gap { margin-top: 0; } }
+  }
+
+  &__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+
+  &__main { padding: 30px 40px 60px; background: #f6f8fa; @media (max-width: $bp-small) { padding: 24px 18px 40px; } }
+  &__title { font-size: 30px; color: #222; font-weight: 700; margin-bottom: 4px; }
+  &__sub { color: #777; font-size: 16px; margin-bottom: 24px; }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+
+    @media (max-width: $bp-large) { grid-template-columns: 1fr; }
+  }
+
+  &__card {
+    background: $color-white;
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+    padding: 22px 24px;
+    border-top: 6px solid var(--c);
+
+    h2 { font-size: 19px; color: #222; margin-bottom: 6px; }
+    p { font-size: 15px; color: #666; line-height: 1.5; margin-bottom: 12px; }
+
+    &--wide { max-width: 720px; margin-top: 20px; }
+  }
+
+  &__badge {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #16a37a;
+    background: rgba(52, 211, 153, 0.13);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  &__open {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--c, #{$color-secondary});
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  &__empty {
+    background: $color-white;
+    border-radius: 16px;
+    padding: 24px;
+    font-size: 16px;
+    color: #555;
+    max-width: 720px;
+
+    a { color: $color-secondary; font-weight: 700; }
+  }
+}
+
+// Inside the Console the menu has only "Home", so push it to the right.
+.nav--console .nav__item--2 {
+  flex: 8;
+}

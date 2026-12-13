@@ -6,6 +6,7 @@ import Footer from "./footer/Footer";
 
 import { SiteMetadataContext } from "../../context/SiteMetadataContext";
 import { CaptionContext } from "../../context/CaptionContext";
+import { AuthProvider } from "../../context/AuthContext";
 
 const query = graphql`
 {
@@ -51,7 +52,12 @@ const query = graphql`
 }
 `;
 
-const Layout = ({ children }) => {
+// The Console (/console/) is an app, not a marketing page: it gets a short menu
+// (Home + the signed-in user) and no site footer.
+export const isConsolePath = (pathname = "") => /^\/console(\/|$)/.test(pathname);
+
+const Layout = ({ children, location }) => {
+  const consoleMode = isConsolePath(location?.pathname);
   const data = useStaticQuery(query);
 
   /* -------------------------
@@ -82,25 +88,29 @@ const Layout = ({ children }) => {
     : parsedCaptions ?? {};
 
   return (
+    <AuthProvider>
     <SiteMetadataContext.Provider value={siteMetadata}>
       <CaptionContext.Provider value={captions}>
         <div className="container">
           {/* The slogan, for screen readers. Each page has its own h1. */}
           <p className="container__hidden">{header}</p>
 
-          <Header siteMetadata={siteMetadata} />
+          <Header siteMetadata={siteMetadata} consoleMode={consoleMode} />
 
           <main className="container__main">
             {children}
           </main>
 
-          <Footer
-            siteMetadata={siteMetadata}
-            icons={icons}
-          />
+          {!consoleMode && (
+            <Footer
+              siteMetadata={siteMetadata}
+              icons={icons}
+            />
+          )}
         </div>
       </CaptionContext.Provider>
     </SiteMetadataContext.Provider>
+    </AuthProvider>
   );
 };
 

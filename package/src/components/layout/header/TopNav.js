@@ -2,12 +2,22 @@ import React from "react";
 import { Link } from 'gatsby';
 
 import Button from "../../general/Button";
+import UserMenu from "./UserMenu";
+import { useAuth } from "../../../context/AuthContext";
 
-const TopNav = ({ siteMetadata }) => {
-    const quickMenu = siteMetadata?.quickMenu ?? [];
+export const CONSOLE_PATH = "/console/";
+
+const TopNav = ({ siteMetadata, consoleMode }) => {
+    const { status } = useAuth();
+    const signedIn = status === "signedIn";
+
+    // Inside the Console only "Home" is offered; it leads back to the full site.
+    const quickMenu = consoleMode
+        ? [{ name: "Home", url: "/" }]
+        : siteMetadata?.quickMenu ?? [];
 
     return (
-        <nav className="nav">
+        <nav className={consoleMode ? "nav nav--console" : "nav"}>
             <ul className="nav__list">
                 <li className="nav__item--1">
                     <Link to="/" className="nav__item-logo">
@@ -31,13 +41,24 @@ const TopNav = ({ siteMetadata }) => {
                         </li>
                     ) : (
                         <li key={index} className="nav__item--last">
-                            <Button
-                                specifiedClass="nav__item-console-btn"
-                                caption={name}
-                            />
+                            {signedIn ? (
+                                <UserMenu />
+                            ) : (
+                                <Button
+                                    specifiedClass="nav__item-console-btn"
+                                    caption={name}
+                                    url={CONSOLE_PATH}
+                                />
+                            )}
                         </li>
                     );
                 })}
+
+                {consoleMode && (
+                    <li className="nav__item--last">
+                        {signedIn && <UserMenu />}
+                    </li>
+                )}
             </ul>
         </nav>
     );
