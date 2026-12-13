@@ -6,7 +6,7 @@ import Footer from "./footer/Footer";
 
 import { SiteMetadataContext } from "../../context/SiteMetadataContext";
 import { CaptionContext } from "../../context/CaptionContext";
-import { AuthProvider } from "../../context/AuthContext";
+import { AuthProvider, useAuth } from "../../context/AuthContext";
 
 const query = graphql`
 {
@@ -52,12 +52,20 @@ const query = graphql`
 }
 `;
 
-// The Console (/console/) is an app, not a marketing page: it gets a short menu
-// (Home + the signed-in user) and no site footer.
 export const isConsolePath = (pathname = "") => /^\/console(\/|$)/.test(pathname);
 
-const Layout = ({ children, location }) => {
-  const consoleMode = isConsolePath(location?.pathname);
+const Layout = ({ children, location }) => (
+  <AuthProvider>
+    <LayoutBody location={location}>{children}</LayoutBody>
+  </AuthProvider>
+);
+
+const LayoutBody = ({ children, location }) => {
+  // Signed in to the Console, the page works like an app: its own short menu
+  // (Dashboard + the user) and no site footer. The sign-in page itself keeps the
+  // normal site menu and footer, since nobody is signed in yet.
+  const { status } = useAuth();
+  const consoleMode = isConsolePath(location?.pathname) && status === "signedIn";
   const data = useStaticQuery(query);
 
   /* -------------------------
@@ -88,7 +96,6 @@ const Layout = ({ children, location }) => {
     : parsedCaptions ?? {};
 
   return (
-    <AuthProvider>
     <SiteMetadataContext.Provider value={siteMetadata}>
       <CaptionContext.Provider value={captions}>
         <div className="container">
@@ -110,7 +117,6 @@ const Layout = ({ children, location }) => {
         </div>
       </CaptionContext.Provider>
     </SiteMetadataContext.Provider>
-    </AuthProvider>
   );
 };
 

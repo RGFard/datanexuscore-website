@@ -11,13 +11,11 @@ const TopNav = ({ siteMetadata, consoleMode }) => {
     const { status } = useAuth();
     const signedIn = status === "signedIn";
 
-    // Inside the Console the public menu is gone: signed in, there's a single
-    // "Dashboard" item on the left next to the logo (the logo still leads back to
-    // the site); on the sign-in card, just "Home" on the right.
-    const showDashboard = consoleMode && signedIn;
-    const quickMenu = consoleMode
-        ? (signedIn ? [] : [{ name: "Home", url: "/" }])
-        : siteMetadata?.quickMenu ?? [];
+    // consoleMode = signed in and on the Console. The public menu is gone there:
+    // a single "Dashboard" item sits on the left next to the logo (the logo still
+    // leads back to the site), and the user's avatar and Sign out on the right.
+    const showDashboard = consoleMode;
+    const quickMenu = consoleMode ? [] : siteMetadata?.quickMenu ?? [];
 
     return (
         <nav className={consoleMode ? "nav nav--console" : "nav"}>
@@ -66,7 +64,7 @@ const TopNav = ({ siteMetadata, consoleMode }) => {
 
                 {consoleMode && (
                     <li className="nav__item--last">
-                        {signedIn && <UserMenu />}
+                        <UserMenu />
                     </li>
                 )}
             </ul>
