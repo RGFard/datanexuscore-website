@@ -12,10 +12,11 @@ const TopNav = ({ siteMetadata, consoleMode }) => {
     const signedIn = status === "signedIn";
 
     // Inside the Console the public menu is gone: signed in, there's a single
-    // "Dashboard" item (the logo still leads back to the site); on the sign-in
-    // card, just "Home".
+    // "Dashboard" item on the left next to the logo (the logo still leads back to
+    // the site); on the sign-in card, just "Home" on the right.
+    const showDashboard = consoleMode && signedIn;
     const quickMenu = consoleMode
-        ? [signedIn ? { name: "Dashboard", url: CONSOLE_PATH } : { name: "Home", url: "/" }]
+        ? (signedIn ? [] : [{ name: "Home", url: "/" }])
         : siteMetadata?.quickMenu ?? [];
 
     return (
@@ -29,6 +30,13 @@ const TopNav = ({ siteMetadata, consoleMode }) => {
                     </Link>
                     <div className=""></div>
                 </li>
+                {showDashboard && (
+                    <li className="nav__item nav__item--dashboard">
+                        <Link to={CONSOLE_PATH} className="nav__item-link">
+                            Dashboard
+                        </Link>
+                    </li>
+                )}
                 <li className="nav__item--2"></li>
 
                 {quickMenu?.map((item, index) => {
