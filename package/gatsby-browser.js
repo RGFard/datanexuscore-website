@@ -61,8 +61,8 @@ export const onClientEntry = async () => {
   }
 };
 
-export const wrapPageElement = ({ element }) => (
-  <Layout>{element}</Layout>
+export const wrapPageElement = ({ element, props }) => (
+  <Layout location={props.location}>{element}</Layout>
 );
 
 export const onRouteUpdate = ({ location }) => {

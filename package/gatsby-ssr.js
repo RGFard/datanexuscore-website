@@ -1,8 +1,8 @@
 import React from "react";
 import Layout from "./src/components/layout/Layout";
 
-export const wrapPageElement = ({ element }) => (
-  <Layout>{element}</Layout>
+export const wrapPageElement = ({ element, props }) => (
+  <Layout location={props.location}>{element}</Layout>
 );
 
 export const onRenderBody = ({ setHeadComponents }) => {

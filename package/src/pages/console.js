@@ -1,0 +1,236 @@
+import React, { useState } from "react";
+import { Link } from "gatsby";
+
+import "../sass/style.scss";
+import SeoHead from "../components/general/Head";
+import { useAuth } from "../context/AuthContext";
+import { productsForGroups } from "../data/products";
+import { CONTACT_EMAIL } from "../utils/seo";
+
+// The Console: a sign-in card in the middle of the page, then the signed-in
+// area with only the products in the user's plan (from their Cognito groups).
+// Nothing secret lives in this page; product data will come from an API that
+// checks the sign-in on every request.
+
+const Field = ({ label, ...props }) => (
+  <label className="consoleLogin__field">
+    <span>{label}</span>
+    <input {...props} />
+  </label>
+);
+
+const SignInCard = () => {
+  const { refresh, loadAuth } = useAuth();
+  // signIn | newPassword | forgot | resetCode
+  const [mode, setMode] = useState("signIn");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [keep, setKeep] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const enabled = Boolean(process.env.GATSBY_COGNITO_USER_POOL_ID && process.env.GATSBY_COGNITO_CLIENT_ID);
+
+  const run = async (fn) => {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const auth = await loadAuth();
+    try {
+      await fn(auth);
+    } catch (err) {
+      setError(auth.friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const afterStep = async (step) => {
+    if (step === "done") await refresh();
+    else if (step === "newPassword") setMode("newPassword");
+    else if (step === "resetPassword") setMode("forgot");
+  };
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    if (mode === "signIn") run(async (auth) => afterStep(await auth.signIn(email, password, keep)));
+    if (mode === "newPassword") run(async (auth) => afterStep(await auth.setNewPassword(newPassword)));
+    if (mode === "forgot")
+      run(async (auth) => {
+        await auth.sendResetCode(email);
+        setMode("resetCode");
+        setNotice(`If ${email} has a Console account, we've emailed it a code.`);
+      });
+    if (mode === "resetCode")
+      run(async (auth) => {
+        await auth.confirmNewPassword(email, code, newPassword);
+        setMode("signIn");
+        setPassword("");
+        setNewPassword("");
+        setCode("");
+        setNotice("Your password is changed. Sign in with the new one.");
+      });
+  };
+
+  const titles = {
+    signIn: ["Sign in to Console", "Your DataNexus core products, in one place"],
+    newPassword: ["Choose your password", "Welcome! Set a password to finish setting up your account."],
+    forgot: ["Reset your password", "Enter your email and we'll send you a code."],
+    resetCode: ["Enter your code", "Check your email for the code, then choose a new password."],
+  };
+  const buttons = { signIn: "Sign in", newPassword: "Save and sign in", forgot: "Send code", resetCode: "Change password" };
+
+  return (
+    <form className="consoleLogin__card" onSubmit={onSubmit}>
+      <h1 className="consoleLogin__title">{titles[mode][0]}</h1>
+      <p className="consoleLogin__sub">{titles[mode][1]}</p>
+
+      {!enabled && (
+        <p className="consoleLogin__error">Console sign-in isn't switched on yet. Please check back soon.</p>
+      )}
+      {notice && <p className="consoleLogin__notice">{notice}</p>}
+      {error && <p className="consoleLogin__error" role="alert">{error}</p>}
+
+      {(mode === "signIn" || mode === "forgot") && (
+        <Field label="Email" type="email" autoComplete="username" required value={email}
+          onChange={(e) => setEmail(e.target.value)} />
+      )}
+      {mode === "signIn" && (
+        <Field label="Password" type="password" autoComplete="current-password" required value={password}
+          onChange={(e) => setPassword(e.target.value)} />
+      )}
+      {mode === "resetCode" && (
+        <Field label="Code" inputMode="numeric" autoComplete="one-time-code" required value={code}
+          onChange={(e) => setCode(e.target.value)} />
+      )}
+      {(mode === "newPassword" || mode === "resetCode") && (
+        <Field label="New password" type="password" autoComplete="new-password" required minLength={8}
+          value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+      )}
+
+      {mode === "signIn" && (
+        <div className="consoleLogin__row">
+          <label className="consoleLogin__keep">
+            <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
+            Keep me signed in
+          </label>
+          <button type="button" className="consoleLogin__link" onClick={() => { setMode("forgot"); setError(""); setNotice(""); }}>
+            Forgot password?
+          </button>
+        </div>
+      )}
+
+      <button type="submit" className="consoleLogin__submit" disabled={busy || !enabled}>
+        {busy ? "Please wait…" : buttons[mode]}
+      </button>
+
+      {mode === "signIn" ? (
+        <p className="consoleLogin__note">
+          No account yet? Console access comes with early access.
+          <br />
+          <Link to="/pricing/">Request early access →</Link>
+        </p>
+      ) : (
+        <p className="consoleLogin__note">
+          <button type="button" className="consoleLogin__link" onClick={() => { setMode("signIn"); setError(""); }}>
+            ← Back to sign in
+          </button>
+        </p>
+      )}
+      <p className="consoleLogin__lock">🔒 Secured by Amazon Cognito</p>
+    </form>
+  );
+};
+
+const Dashboard = ({ user }) => {
+  const products = productsForGroups(user.groups);
+  const [view, setView] = useState("overview"); // overview | account | product key
+  const current = products.find((p) => p.key === view);
+
+  return (
+    <div className="consoleApp">
+      <aside className="consoleApp__side">
+        <p className="consoleApp__sideTitle">CONSOLE</p>
+        <button type="button" className={`consoleApp__sideItem${view === "overview" ? " is-on" : ""}`}
+          onClick={() => setView("overview")}>▦ Overview</button>
+        {products.map((p) => (
+          <button key={p.key} type="button" style={{ "--c": p.color }}
+            className={`consoleApp__sideItem${view === p.key ? " is-on" : ""}`} onClick={() => setView(p.key)}>
+            <span className="consoleApp__dot" />{p.key.toUpperCase()} · {p.shortName}
+          </button>
+        ))}
+        <button type="button" className={`consoleApp__sideItem consoleApp__sideItem--gap${view === "account" ? " is-on" : ""}`}
+          onClick={() => setView("account")}>⚙ Account</button>
+      </aside>
+
+      <section className="consoleApp__main">
+        {view === "overview" && (
+          <>
+            <h1 className="consoleApp__title">Welcome back, {user.name}</h1>
+            <p className="consoleApp__sub">Your products</p>
+            {products.length === 0 ? (
+              <div className="consoleApp__empty">
+                Your account doesn't include any products yet. Contact us at{" "}
+                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we'll set it up.
+              </div>
+            ) : (
+              <div className="consoleApp__grid">
+                {products.map((p) => (
+                  <div key={p.key} className="consoleApp__card" style={{ "--c": p.color }}>
+                    <span className="consoleApp__badge">Pilot active</span>
+                    <h2>{p.name}</h2>
+                    <p>Dashboard coming in the next phase.</p>
+                    <button type="button" className="consoleApp__open" onClick={() => setView(p.key)}>Open →</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {current && (
+          <>
+            <h1 className="consoleApp__title">{current.name}</h1>
+            <div className="consoleApp__card consoleApp__card--wide" style={{ "--c": current.color }}>
+              <span className="consoleApp__badge">Pilot active</span>
+              <p>
+                Your dashboard for this product is being built. You'll see it here as soon as it's ready.
+              </p>
+              <Link to={current.servicePath} className="consoleApp__open">About this product →</Link>
+            </div>
+          </>
+        )}
+
+        {view === "account" && (
+          <>
+            <h1 className="consoleApp__title">Account</h1>
+            <div className="consoleApp__card consoleApp__card--wide" style={{ "--c": "#5c7893" }}>
+              <p><b>Name:</b> {user.name}</p>
+              <p><b>Email:</b> {user.email}</p>
+              <p><b>Products:</b> {products.length ? products.map((p) => p.shortName).join(", ") : "none yet"}</p>
+              <p>To change your password, sign out and use "Forgot password?".</p>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
+  );
+};
+
+export default function ConsolePage() {
+  const { status, user } = useAuth();
+
+  if (status === "signedIn" && user) return <Dashboard user={user} />;
+
+  return (
+    <div className="consoleLogin">
+      {status === "loading" ? <p className="consoleLogin__loading">Loading…</p> : <SignInCard />}
+    </div>
+  );
+}
+
+export const Head = ({ location }) => (
+  <SeoHead path={location.pathname} pageTitle="Console" description="Sign in to the DataNexus core Console." noindex />
+);

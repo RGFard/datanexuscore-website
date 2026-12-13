@@ -12,6 +12,7 @@ const NOINDEX_PATHS = [
   "/404.html",
   "/dev-404-page/",
   "/under-construction/",
+  "/console/",
   "/services/ServiceTemplate/",
   "/blog/BlogTemplate/",
 ];
@@ -30,8 +31,6 @@ const OLD_ADDRESSES = {
   "/blog/the-hidden-cost-of-data-integration/": "/blog/",
   "/blog/when-two-companies-cant-integrate-directly/": "/blog/",
   "/blog/why-integration-breaks-as-soon-as-your-second-partner-joins/": "/blog/",
-  // Listed in the old sitemap but not built yet
-  "/console/": "/",
 };
 
 module.exports = { SITE_URL, BRAND, NOINDEX_PATHS, OLD_ADDRESSES };
