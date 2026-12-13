@@ -50,13 +50,6 @@
         &--dark {
           filter: brightness(70%);
         }
-
-        // Safari only
-        @supports (-webkit-hyphens: none) {
-          @media only screen and (max-width: $bp-xsmall) {
-            grid-column: center-start / center-end;
-          }
-        }
       }
 
       &-text {
