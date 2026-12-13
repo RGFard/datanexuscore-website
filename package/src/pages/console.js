@@ -222,11 +222,16 @@ const Dashboard = ({ user }) => {
 export default function ConsolePage() {
   const { status, user } = useAuth();
 
-  if (status === "signedIn" && user) return <Dashboard user={user} />;
-
+  // template2 lets both screens run edge to edge, like the other pages' headers.
   return (
-    <div className="consoleLogin">
-      {status === "loading" ? <p className="consoleLogin__loading">Loading…</p> : <SignInCard />}
+    <div className="template2">
+      {status === "signedIn" && user ? (
+        <Dashboard user={user} />
+      ) : (
+        <div className="consoleLogin">
+          {status === "loading" ? <p className="consoleLogin__loading">Loading…</p> : <SignInCard />}
+        </div>
+      )}
     </div>
   );
 }
