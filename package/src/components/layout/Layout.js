@@ -111,6 +111,7 @@ const LayoutBody = ({ children, location }) => {
           <Footer
             siteMetadata={siteMetadata}
             icons={icons}
+            consoleMode={consoleMode}
           />
         </div>
       </CaptionContext.Provider>

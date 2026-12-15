@@ -3,6 +3,7 @@ import { useStaticQuery, graphql } from "gatsby";
 
 import FooterItem from "./FooterItem";
 import Button from "../../general/Button";
+import ConsoleFooter from "./ConsoleFooter";
 
 const query = graphql`
 {
@@ -18,8 +19,9 @@ const query = graphql`
 }
 `;
 
-const Footer = ({ siteMetadata, icons }) => {
+const Footer = ({ siteMetadata, icons, consoleMode }) => {
   const data = useStaticQuery(query);
+  if (consoleMode) return <ConsoleFooter icons={icons} />;
   const services = data?.allContentfulService?.nodes ?? [];
 
   const caption = "Learn more";
