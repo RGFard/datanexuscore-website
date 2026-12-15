@@ -6,6 +6,7 @@ import SeoHead from "../components/general/Head";
 import { useAuth } from "../context/AuthContext";
 import { productsForGroups } from "../data/products";
 import { CONTACT_EMAIL } from "../utils/seo";
+import SignInBackground from "../components/console/SignInBackground";
 
 // The Console: a sign-in card in the middle of the page, then the signed-in
 // area with only the products in the user's plan (from their Cognito groups).
@@ -144,25 +145,129 @@ const SignInCard = () => {
   );
 };
 
-const Dashboard = ({ user }) => {
+// The view comes from the address (#a, #account, ...), so the footer and the
+// sidebar can link straight to a product or the Account page.
+const viewFromHash = (hash, products) => {
+  const v = (hash || "").replace(/^#/, "");
+  if (v === "account") return "account";
+  return products.some((p) => p.key === v) ? v : "overview";
+};
+
+// Until a product sends real data its page explains what will appear, instead
+// of showing zeros or made-up numbers.
+const ProductEmpty = ({ product }) => (
+  <div className="consoleEmpty" style={{ "--c": product.color }}>
+    <div className="consoleEmpty__icon" aria-hidden="true">{product.icon}</div>
+    <h2 className="consoleEmpty__title">No data yet</h2>
+    <p className="consoleEmpty__lead">{product.emptyLead}</p>
+    <div className="consoleEmpty__cols">
+      <div>
+        <h3>What you'll see here</h3>
+        <ul>
+          {product.emptyItems.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h3>Setup</h3>
+        <p className="consoleEmpty__step is-done">✓ Your Console account is ready</p>
+        <p className="consoleEmpty__step is-now"><span>●</span> {product.setupStep}</p>
+        <p className="consoleEmpty__step">○ First data arrives, and your dashboard fills in</p>
+      </div>
+    </div>
+    <p className="consoleEmpty__help">
+      We're setting this up with you. Questions? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+    </p>
+  </div>
+);
+
+// Cognito's password rules, checked as you type.
+const PASSWORD_RULES = [
+  ["8+ characters", (v) => v.length >= 8],
+  ["an upper-case letter", (v) => /[A-Z]/.test(v)],
+  ["a lower-case letter", (v) => /[a-z]/.test(v)],
+  ["a number", (v) => /[0-9]/.test(v)],
+];
+
+const ChangePassword = () => {
+  const { loadAuth } = useAuth();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setNotice("");
+    if (next !== confirm) {
+      setError("The two new passwords don't match.");
+      return;
+    }
+    setBusy(true);
+    const auth = await loadAuth();
+    try {
+      await auth.changePassword(current, next);
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+      setNotice("Your password is changed.");
+    } catch (err) {
+      setError(err?.name === "NotAuthorizedException"
+        ? "Your current password isn't right. Try again."
+        : auth.friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="consoleApp__card consoleApp__form" style={{ "--c": "#0ca9c5" }} onSubmit={onSubmit}>
+      <h2>Change password</h2>
+      {notice && <p className="consoleLogin__notice">{notice}</p>}
+      {error && <p className="consoleLogin__error" role="alert">{error}</p>}
+      <Field label="Current password" type="password" autoComplete="current-password" required
+        value={current} onChange={(e) => setCurrent(e.target.value)} />
+      <Field label="New password" type="password" autoComplete="new-password" required minLength={8}
+        value={next} onChange={(e) => setNext(e.target.value)} />
+      <p className="consoleApp__rules">
+        {PASSWORD_RULES.map(([label, ok]) => (
+          <span key={label} className={ok(next) ? "is-ok" : ""}>{ok(next) ? "✓" : "○"} {label}</span>
+        ))}
+      </p>
+      <Field label="Confirm new password" type="password" autoComplete="new-password" required
+        value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+      <button type="submit" className="consoleApp__button" disabled={busy}>
+        {busy ? "Please wait…" : "Update password"}
+      </button>
+    </form>
+  );
+};
+
+const Dashboard = ({ user, hash }) => {
   const products = productsForGroups(user.groups);
-  const [view, setView] = useState("overview"); // overview | account | product key
+  const view = viewFromHash(hash, products);
   const current = products.find((p) => p.key === view);
+  const sideLink = (key) => `/console/${key === "overview" ? "" : `#${key}`}`;
 
   return (
     <div className="consoleApp">
       <aside className="consoleApp__side">
         <p className="consoleApp__sideTitle">CONSOLE</p>
-        <button type="button" className={`consoleApp__sideItem${view === "overview" ? " is-on" : ""}`}
-          onClick={() => setView("overview")}>▦ Overview</button>
+        <Link to={sideLink("overview")} className={`consoleApp__sideItem${view === "overview" ? " is-on" : ""}`}>
+          ▦ Overview
+        </Link>
         {products.map((p) => (
-          <button key={p.key} type="button" style={{ "--c": p.color }}
-            className={`consoleApp__sideItem${view === p.key ? " is-on" : ""}`} onClick={() => setView(p.key)}>
+          <Link key={p.key} to={sideLink(p.key)} style={{ "--c": p.color }}
+            className={`consoleApp__sideItem${view === p.key ? " is-on" : ""}`}>
             <span className="consoleApp__dot" />{p.key.toUpperCase()} · {p.shortName}
-          </button>
+          </Link>
         ))}
-        <button type="button" className={`consoleApp__sideItem consoleApp__sideItem--gap${view === "account" ? " is-on" : ""}`}
-          onClick={() => setView("account")}>⚙ Account</button>
+        <Link to={sideLink("account")}
+          className={`consoleApp__sideItem consoleApp__sideItem--gap${view === "account" ? " is-on" : ""}`}>
+          ⚙ Account
+        </Link>
       </aside>
 
       <section className="consoleApp__main">
@@ -181,8 +286,8 @@ const Dashboard = ({ user }) => {
                   <div key={p.key} className="consoleApp__card" style={{ "--c": p.color }}>
                     <span className="consoleApp__badge">Pilot active</span>
                     <h2>{p.name}</h2>
-                    <p>Dashboard coming in the next phase.</p>
-                    <button type="button" className="consoleApp__open" onClick={() => setView(p.key)}>Open →</button>
+                    <p>No data yet. We're setting this up with you.</p>
+                    <Link to={sideLink(p.key)} className="consoleApp__open">Open →</Link>
                   </div>
                 ))}
               </div>
@@ -192,25 +297,26 @@ const Dashboard = ({ user }) => {
 
         {current && (
           <>
-            <h1 className="consoleApp__title">{current.name}</h1>
-            <div className="consoleApp__card consoleApp__card--wide" style={{ "--c": current.color }}>
+            <div className="consoleApp__head">
+              <h1 className="consoleApp__title">{current.name}</h1>
               <span className="consoleApp__badge">Pilot active</span>
-              <p>
-                Your dashboard for this product is being built. You'll see it here as soon as it's ready.
-              </p>
-              <Link to={current.servicePath} className="consoleApp__open">About this product →</Link>
             </div>
+            <ProductEmpty product={current} />
           </>
         )}
 
         {view === "account" && (
           <>
             <h1 className="consoleApp__title">Account</h1>
-            <div className="consoleApp__card consoleApp__card--wide" style={{ "--c": "#5c7893" }}>
-              <p><b>Name:</b> {user.name}</p>
-              <p><b>Email:</b> {user.email}</p>
-              <p><b>Products:</b> {products.length ? products.map((p) => p.shortName).join(", ") : "none yet"}</p>
-              <p>To change your password, sign out and use "Forgot password?".</p>
+            <p className="consoleApp__sub">Your details and sign-in</p>
+            <div className="consoleApp__account">
+              <div className="consoleApp__card" style={{ "--c": "#5c7893" }}>
+                <h2>Your details</h2>
+                <p><b>Name:</b> {user.name}</p>
+                <p><b>Email:</b> {user.email}</p>
+                <p><b>Products:</b> {products.length ? products.map((p) => p.shortName).join(", ") : "none yet"}</p>
+              </div>
+              <ChangePassword />
             </div>
           </>
         )}
@@ -219,16 +325,17 @@ const Dashboard = ({ user }) => {
   );
 };
 
-export default function ConsolePage() {
+export default function ConsolePage({ location }) {
   const { status, user } = useAuth();
 
   // template2 lets both screens run edge to edge, like the other pages' headers.
   return (
     <div className="template2">
       {status === "signedIn" && user ? (
-        <Dashboard user={user} />
+        <Dashboard user={user} hash={location?.hash} />
       ) : (
         <div className="consoleLogin">
+          <SignInBackground />
           {status === "loading" ? <p className="consoleLogin__loading">Loading…</p> : <SignInCard />}
         </div>
       )}

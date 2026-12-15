@@ -125,4 +125,94 @@
       }
     }
   }
+
+  // Signed-in Console footer (ConsoleFooter.js): one more column than the public one.
+  &--console {
+    grid-template-columns: repeat(6, 1fr);
+
+    // Phones: two columns of links in readable px sizes.
+    @media only screen and (max-width: $bp-small) {
+      grid-template-columns: repeat(2, 1fr);
+      padding: 2rem;
+
+      .footer__item { padding: 16px 8px; row-gap: 8px; }
+      .footer__item--1 { grid-column: 1 / -1; }
+      .footer__item-title { font-size: 16px; }
+      .footer__item-about { font-size: 14px; }
+      .footer__console-link { font-size: 14px; gap: 8px; }
+      .footer__console-dot { width: 9px; height: 9px; }
+      .footer__console-bottom { font-size: 12px; padding: 12px 8px 0; }
+    }
+
+    .footer__item--1 {
+      @media only screen and (max-width: $bp-xsmall) { grid-column: 1 / -1; }
+
+      // Safari only
+      @supports (-webkit-hyphens: none) {
+        @media only screen and (max-width: $bp-xmedium) { grid-column: 1 / -1; }
+      }
+    }
+  }
+
+  &__item-list--console {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__console-link {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    color: $color-grey-light-2;
+    text-decoration: none;
+
+    &:hover { color: white; }
+
+    @media only screen and (max-width: $bp-small) { font-size: 3.2rem; }
+  }
+
+  &__console-signout {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    color: #e7a35c;
+    cursor: pointer;
+    text-align: left;
+
+    &:hover { color: #ffc58a; }
+  }
+
+  &__console-dot {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--c);
+    flex: none;
+  }
+
+  // "Go to dashboard" is longer than "Learn more": keep it on one line.
+  &--console .footer__item-button { width: auto; white-space: nowrap; padding-left: 4rem; padding-right: 4rem; }
+
+  &__console-email { color: $color-secondary; word-break: break-all; }
+  &__console-muted { color: #666; }
+
+  &__console-bottom {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding: 2rem 5rem 0;
+    font-size: 3.2rem;
+    color: #777;
+
+    a { color: #777; text-decoration: none; &:hover { color: white; } }
+
+    // Safari only
+    @supports (-webkit-hyphens: none) {
+      padding: 1rem 2rem 0;
+    }
+  }
 }

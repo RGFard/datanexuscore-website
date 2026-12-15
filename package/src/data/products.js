@@ -11,6 +11,11 @@ export const CONSOLE_PRODUCTS = [
     shortName: "Safety Guard",
     color: "#e08a1e",
     servicePath: "/services/",
+    icon: "🛡️",
+    // Shown until the product sends its first data.
+    emptyLead: "Unsafe commands your guard stops, and the status of each machine, will show here once your machines are connected.",
+    emptyItems: ["Machines protected and their status", "AI commands checked, and the ones stopped", "Which safety rule stopped each command"],
+    setupStep: "Connect your first machine to the guard",
   },
   {
     key: "b",
@@ -19,6 +24,11 @@ export const CONSOLE_PRODUCTS = [
     shortName: "Coding Tools",
     color: "#7d6cf0",
     servicePath: "/services/",
+    icon: "💳",
+    // Shown until the product sends its first data.
+    emptyLead: "Your teams' AI coding tool spend, seat use and rule alerts will show here once your tools are connected.",
+    emptyItems: ["Spend this month against your budget", "Spend by team and by tool, plus unused seats", "Blocked prompts and agent actions"],
+    setupStep: "Connect your AI coding tool accounts",
   },
   {
     key: "c",
@@ -27,6 +37,11 @@ export const CONSOLE_PRODUCTS = [
     shortName: "Data Guard",
     color: "#0ca9c5",
     servicePath: "/services/ai-data-guard-and-answer-checker/",
+    icon: "🔍",
+    // Shown until the product sends its first data.
+    emptyLead: "Risky database queries your guard stops, and AI answers checked against your data, will show here once it is connected.",
+    emptyItems: ["Database questions checked and risky ones stopped", "AI answers that don't match your data", "Why each query or answer was flagged"],
+    setupStep: "Connect the guard to your database",
   },
   {
     key: "d",
@@ -35,6 +50,11 @@ export const CONSOLE_PRODUCTS = [
     shortName: "Practice DBs",
     color: "#16a37a",
     servicePath: "/services/",
+    icon: "🗄️",
+    // Shown until the product sends its first data.
+    emptyLead: "Your practice databases will be listed here, ready to download, as soon as the first one is built.",
+    emptyItems: ["Each database: company type, tables and rows", "Download links for your team", "How much of your plan you have used"],
+    setupStep: "Tell us which company types you need",
   },
 ];
 

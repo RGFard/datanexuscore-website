@@ -11,6 +11,7 @@ import {
   confirmSignIn,
   resetPassword,
   confirmResetPassword,
+  updatePassword,
   fetchAuthSession,
   fetchUserAttributes,
 } from "aws-amplify/auth";
@@ -104,6 +105,12 @@ export const sendResetCode = async (email) => {
 export const confirmNewPassword = async (email, code, newPassword) => {
   configure();
   await confirmResetPassword({ username: email.trim(), confirmationCode: code.trim(), newPassword });
+};
+
+// Signed-in user changing their own password (Account page).
+export const changePassword = async (oldPassword, newPassword) => {
+  configure();
+  await updatePassword({ oldPassword, newPassword });
 };
 
 export const signOut = async () => {
