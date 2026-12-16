@@ -235,9 +235,16 @@
       }
     }
 
-    /* Full-width image, text below */
+    /* Full-width image, text below. The image uses the whole text column
+       (diagrams need the room). */
     &--full {
       grid-template-columns: 1fr;
+      margin: 3rem 0 5rem;
+
+      .template2__imageText-image {
+        width: 100%;
+        margin-top: 0;
+      }
     }
 
     &-text {

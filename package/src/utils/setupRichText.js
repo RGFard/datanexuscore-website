@@ -3,6 +3,19 @@ import { documentToReactComponents } from "@contentful/rich-text-react-renderer"
 import { INLINES, BLOCKS, MARKS } from "@contentful/rich-text-types";
 import { GatsbyImage, getImage } from "gatsby-plugin-image";
 
+// A paragraph that holds nothing but a YouTube link is shown as an embedded
+// video. Returns the video id, or null for any other paragraph.
+const youTubeIdFromParagraph = (node) => {
+  const parts = (node.content || []).filter(
+    (c) => !(c.nodeType === "text" && !c.value.trim())
+  );
+  if (parts.length !== 1 || parts[0].nodeType !== INLINES.HYPERLINK) return null;
+  const match = (parts[0].data?.uri || "").match(
+    /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
+  );
+  return match ? match[1] : null;
+};
+
 const setupRichText = ({
   raw,
   references = [],
@@ -44,6 +57,7 @@ const setupRichText = ({
       [MARKS.BOLD]: (text) => (
         <b className="body-text--font">{text}</b>
       ),
+      [MARKS.CODE]: (text) => <code className="richText__code">{text}</code>,
     },
 
     renderNode: {
@@ -105,7 +119,23 @@ const setupRichText = ({
       ),
 
       /* ---------- Paragraphs ---------- */
-      [BLOCKS.PARAGRAPH]: (_, children) => {
+      [BLOCKS.PARAGRAPH]: (node, children) => {
+        const youTubeId = youTubeIdFromParagraph(node);
+        if (youTubeId) {
+          // Privacy-enhanced mode: YouTube sets no cookies until the video is played.
+          return (
+            <div className="richText__video">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${youTubeId}?rel=0`}
+                title="Video"
+                loading="lazy"
+                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowFullScreen
+              />
+            </div>
+          );
+        }
+
         const content = Array.isArray(children) ? children : [children];
 
         const withBreaks = content.flatMap((child, index) => {
@@ -128,6 +158,20 @@ const setupRichText = ({
 
         return <p className="body-text">{withBreaks}</p>;
       },
+      /* ---------- Tables ---------- */
+      // Wrapped so a wide table scrolls sideways on phones instead of
+      // stretching the page.
+      [BLOCKS.TABLE]: (_, children) => (
+        <div className="richText__tableWrap">
+          <table className="richText__table body-text">
+            <tbody>{children}</tbody>
+          </table>
+        </div>
+      ),
+      [BLOCKS.TABLE_ROW]: (_, children) => <tr>{children}</tr>,
+      [BLOCKS.TABLE_HEADER_CELL]: (_, children) => <th>{children}</th>,
+      [BLOCKS.TABLE_CELL]: (_, children) => <td>{children}</td>,
+
       /* ---------- Embedded Asset (Blogs + Services) ---------- */
       [BLOCKS.EMBEDDED_ASSET]: (node) => {
         const id = node.data?.target?.sys?.id;
