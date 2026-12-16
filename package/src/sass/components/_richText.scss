@@ -1,0 +1,70 @@
+// Extras inside Contentful rich text (setupRichText.js): YouTube videos,
+// tables and inline code.
+.richText {
+  &__video {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 4rem 0 6rem;
+    border-radius: 3rem;
+    overflow: hidden;
+    background: #0b1420;
+    box-shadow: 0 4rem 10rem rgba($color-black, 0.18);
+
+    iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  }
+
+  &__tableWrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 3rem 0 6rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    // The table carries the body-text size; cells are a touch smaller.
+    th,
+    td {
+      font-size: 0.9em;
+      padding: 3rem 4rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid rgba($color-black, 0.12);
+    }
+
+    th {
+      font-weight: 700;
+      color: $color-grey-dark-1;
+      border-bottom: 2px solid $color-secondary;
+      white-space: nowrap;
+    }
+
+    tr:nth-child(even) td {
+      background: rgba($color-secondary, 0.05);
+    }
+
+    // Cells hold rich-text paragraphs; keep them tight.
+    p {
+      font-size: inherit;
+      margin: 0;
+    }
+  }
+
+  &__code {
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    padding: 0.3em 0.45em;
+    border-radius: 0.35em;
+    background: rgba($color-secondary, 0.1);
+    color: $color-secondary-dark;
+  }
+}

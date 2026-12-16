@@ -10,8 +10,9 @@ const PRODUCTS = [
   {
     name: "AI Safety Guard for Industrial Machines",
     text: "Checks AI decisions before they reach your machines, and stops the unsafe ones.",
-    model: "Per protected machine, monthly",
+    model: "Plant-wide version: per protected machine, monthly",
     color: "#e08a1e",
+    badge: "Version 1: free open source",
   },
   {
     name: "AI Coding Tools Control Center",
@@ -67,7 +68,8 @@ export default function PricingPage({ data }) {
           <div>
             <h2 className="pricingPage__heading">Build it with us, and lock in founding pricing</h2>
             <p className="pricingPage__lead">
-              All four DataNexus core products are in development. We're taking on a small number of
+              Version 1 of the AI Safety Guard is out now as free open source. Its plant-wide version and
+              our other three products are in development. We're taking on a small number of
               design partners: teams that run a short pilot with us, shape what we build, and keep
               founding-customer pricing when each product launches.
             </p>
@@ -86,7 +88,7 @@ export default function PricingPage({ data }) {
           <div className="pricingPage__products">
             {PRODUCTS.map((p) => (
               <div className="pricingCard" style={{ "--c": p.color }} key={p.name}>
-                <span className="pricingCard__badge">In development</span>
+                <span className="pricingCard__badge">{p.badge || "In development"}</span>
                 <h3 className="pricingCard__title">{p.name}</h3>
                 <p className="pricingCard__text">{p.text}</p>
                 <div className="pricingCard__model">
@@ -153,4 +155,4 @@ query PricingPageData {
   }
 `;
 
-export const Head = ({ location }) => <SeoHead path={location.pathname} breadcrumbs={[{ name: "Pricing", path: "/pricing/" }]} pageTitle="Pricing and Early Access" description="DataNexus core products are in development. Join as a design partner, run a short pilot and lock in founding-customer pricing." />;
+export const Head = ({ location }) => <SeoHead path={location.pathname} breadcrumbs={[{ name: "Pricing", path: "/pricing/" }]} pageTitle="Pricing and Early Access" description="DataNexus core products are in early access. Join as a design partner, run a short pilot and lock in founding-customer pricing." />;

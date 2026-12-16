@@ -1,6 +1,7 @@
 // Frequently asked questions shown at the bottom of each service page, and sent to
 // search engines as FAQ structured data. Keyed by the service's Contentful slug.
-// Keep answers in line with the page text: the products are in development.
+// Keep answers in line with the page text. The AI Safety Guard core is open source;
+// the other products are in development.
 
 const serviceFaqs = {
   "ai-safety-guard-for-industrial-machines": [
@@ -14,11 +15,11 @@ const serviceFaqs = {
     },
     {
       q: "What happens when the guard blocks a command?",
-      a: "The command never reaches the machine. The right people are alerted, and the blocked command is recorded with the rule it broke, so engineers can see what the AI tried to do and why it was stopped.",
+      a: "The command never reaches the machine. The AI gets the reason back, and the block is logged with the rule it broke, so engineers can see what the AI tried to do and why it was stopped.",
     },
     {
       q: "Can it stop an AI agent that is stuck in a loop?",
-      a: "Yes. A built-in stop button halts a runaway AI agent at once, before repeated commands can damage equipment or stop a line.",
+      a: "Partly. A stop switch halts every AI write at once. Automatic loop detection is coming.",
     },
     {
       q: "Why does it record every AI command?",
@@ -26,7 +27,7 @@ const serviceFaqs = {
     },
     {
       q: "Is the AI Safety Guard available now?",
-      a: "It is in development. Manufacturers and warehouse operators can join early access as design partners and run a short pilot. Pricing is planned per protected machine, with founding-customer pricing for early partners.",
+      a: "Yes. The open-source core is on GitHub. The plant-wide version is in early access.",
     },
   ],
 
