@@ -241,9 +241,14 @@
       grid-template-columns: 1fr;
       margin: 3rem 0 5rem;
 
+      // 70% of the text column, centered; full width on phones.
       .template2__imageText-image {
-        width: 100%;
-        margin-top: 0;
+        width: 70%;
+        margin: 0 auto;
+
+        @media only screen and (max-width: $bp-medium) {
+          width: 100%;
+        }
       }
     }
 

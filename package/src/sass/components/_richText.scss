@@ -3,9 +3,15 @@
 .richText {
   &__video {
     position: relative;
-    width: 100%;
+    // 70% of the text column, centered; full width on phones.
+    width: 70%;
+    align-self: center;
     aspect-ratio: 16 / 9;
-    margin: 4rem 0 6rem;
+    margin: 4rem auto 6rem;
+
+    @media only screen and (max-width: $bp-medium) {
+      width: 100%;
+    }
     border-radius: 3rem;
     overflow: hidden;
     background: #0b1420;
