@@ -103,7 +103,7 @@ const BlogTemplate = ({ data, pageContext }) => {
             {headerImage && (
               <GatsbyImage
                 image={headerImage}
-                className="template2__section--header-image"
+                className="template2__section--header-image template2__section--header-image--undimmed"
                 alt={image?.description || friendlyTitle}
               />
             )}
