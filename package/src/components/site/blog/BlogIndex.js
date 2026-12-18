@@ -111,6 +111,8 @@ const BlogIndex = () => {
       .sort((a, b) => (a.seriesPart || 0) - (b.seriesPart || 0));
 
   const latest = blogs.slice(0, LATEST_COUNT);
+  // Archive = only articles older than the latest 9 shown above.
+  const archive = blogs.slice(LATEST_COUNT);
 
   return (
     <div className="blogIndex">
@@ -133,12 +135,11 @@ const BlogIndex = () => {
         </div>
       </section>
 
-      {/* The archive always lists every article, newest first. */}
-      {blogs.length > 0 && (
+      {archive.length > 0 && (
         <section className="blogSection">
-          <SectionTitle title="Archive" subtitle="All articles, newest first" />
+          <SectionTitle title="Archive" subtitle="Earlier articles" />
           <div className="blogArchive">
-            {blogs.map((b) => (
+            {archive.map((b) => (
               <Link key={blogUrl(b)} to={blogUrl(b)} className="blogArchive__row">
                 <span className="blogArchive__title">
                   {b.friendlyTitle}
