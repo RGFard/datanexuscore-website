@@ -59,4 +59,4 @@ jobs:
           JS
           node shot.js
         env:
-          PAGES: /contact/,/blog/,/
+          PAGES: /contact/,/blog/,/,/blog/why-anthropic-bought-vercept/
