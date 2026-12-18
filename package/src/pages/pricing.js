@@ -9,7 +9,7 @@ import Video from "../components/general/Video";
 const PRODUCTS = [
   {
     name: "AI Safety Guard for Industrial Machines",
-    text: "Checks AI decisions before they reach your machines, and stops the unsafe ones.",
+    text: "Lets AI read and monitor your machines, and blocks every change to a running one.",
     model: "Plant-wide version: per protected machine, monthly",
     color: "#e08a1e",
     badge: "Version 1: free open source",
