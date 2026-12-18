@@ -7,7 +7,7 @@ const serviceFaqs = {
   "ai-safety-guard-for-industrial-machines": [
     {
       q: "What is an AI safety guard for industrial machines?",
-      a: "It is a checkpoint between AI tools and plant equipment. Every command an AI assistant or agent sends to a PLC, robot or control system goes through the guard first. The guard checks it against the plant's safety rules and limits, lets safe commands through and blocks unsafe ones.",
+      a: "It is a checkpoint between AI tools and plant equipment. Every request an AI assistant or agent sends to a PLC goes through the guard first. On a real machine the AI can read values and diagnostics, and every change is blocked. On simulators and test benches you list, changes are checked against your rules and limits.",
     },
     {
       q: "Does it replace our existing safety systems?",
@@ -15,11 +15,11 @@ const serviceFaqs = {
     },
     {
       q: "What happens when the guard blocks a command?",
-      a: "The command never reaches the machine. The AI gets the reason back, and the block is logged with the rule it broke, so engineers can see what the AI tried to do and why it was stopped.",
+      a: "The change never reaches the PLC. The AI gets the reason back, and the block is recorded with the rule that applied, so engineers can see what the AI tried to do and why it was stopped.",
     },
     {
       q: "Can it stop an AI agent that is stuck in a loop?",
-      a: "Partly. A stop switch halts every AI write at once. Automatic loop detection is coming.",
+      a: "On real machines the AI can't change anything, so a loop can't touch the process. On test setups, \"revoke AI access\" cuts the AI off at once. It is not an emergency stop and doesn't stop any machine.",
     },
     {
       q: "Why does it record every AI command?",
