@@ -9,6 +9,7 @@ export const isNoindexPath = (path = "/") => {
 };
 
 export const LINKEDIN_URL = "https://www.linkedin.com/company/datanexuscore";
+export const YOUTUBE_URL = "https://www.youtube.com/channel/UCPHOkotsX0MDAji5FRH189g";
 export const CONTACT_EMAIL = "contact@datanexuscore.com";
 
 // "/about" -> "https://datanexuscore.com/about/" (the site's addresses end in "/").
@@ -51,7 +52,7 @@ export const organizationJsonLd = () => ({
   description:
     "DataNexus core builds products that keep AI under control: safety for AI on industrial machines, spend control for AI coding tools, data guards and answer checks for AI, and practice databases for AI agents.",
   email: CONTACT_EMAIL,
-  sameAs: [LINKEDIN_URL],
+  sameAs: [LINKEDIN_URL, YOUTUBE_URL],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "sales",

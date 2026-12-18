@@ -5,7 +5,7 @@ import FooterItemList from "./FooterItemList";
 import Button from "../../general/Button";
 import { useAuth } from "../../../context/AuthContext";
 import { productsForGroups } from "../../../data/products";
-import { CONTACT_EMAIL, LINKEDIN_URL } from "../../../utils/seo";
+import { CONTACT_EMAIL, LINKEDIN_URL, YOUTUBE_URL } from "../../../utils/seo";
 
 // Footer under the Console once signed in. Same look as the public footer, but
 // the services list becomes the user's own products and the quick menu becomes
@@ -65,7 +65,7 @@ const ConsoleFooter = ({ icons }) => {
       <div className="footer__item">
         <div className="footer__item-title">follow us</div>
         <div className="footer__item-list">
-          <FooterItemList icons={icons} type="icon" list={[{ name: "linkedin", url: LINKEDIN_URL }]} />
+          <FooterItemList icons={icons} type="icon" list={[{ name: "linkedin", url: LINKEDIN_URL }, { name: "youtube", url: YOUTUBE_URL }]} />
         </div>
       </div>
 
