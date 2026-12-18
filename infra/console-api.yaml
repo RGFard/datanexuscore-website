@@ -1,0 +1,204 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  DataNexus core Console data API. A DynamoDB table for each customer's product
+  data, a Lambda that reads it, and an HTTP API that only accepts requests from
+  people signed in to the Console (Cognito). Customers only ever get their own
+  company's data, and only for products in their plan.
+
+Parameters:
+  UserPoolId:
+    Type: String
+    Description: Console Cognito user pool id (e.g. us-east-1_ObAYnzfsa)
+  UserPoolClientId:
+    Type: String
+    Description: Website app client id of that pool
+  AllowedOrigin:
+    Type: String
+    Default: https://datanexuscore.com
+    Description: Website address allowed to call the API from the browser
+
+Resources:
+  # One table for all products. Keys:
+  #   pk = "<company>#<product key a-d>"
+  #   sk = "SUMMARY"                     the dashboard's headline numbers
+  #   sk = "EVENT#<ISO time>#<id>"       one row per event (latest shown first)
+  DataTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: datanexus-console-data
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  ReadFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: read-console-data
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Read only. Nothing in the website can change data.
+              - Effect: Allow
+                Action: [dynamodb:Query, dynamodb:GetItem]
+                Resource: !GetAtt DataTable.Arn
+
+  ReadFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: datanexus-console-read
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !GetAtt ReadFunctionRole.Arn
+      Timeout: 10
+      MemorySize: 256
+      Environment:
+        Variables:
+          TABLE: !Ref DataTable
+      Code:
+        ZipFile: |
+          // GET /products/{product}/dashboard
+          // The API has already checked the sign-in token. Here we check the
+          // product is in the user's plan, and read only their company's rows.
+          const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
+          const { DynamoDBDocumentClient, GetCommand, QueryCommand } = require("@aws-sdk/lib-dynamodb");
+          const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+          const PRODUCTS = ["a", "b", "c", "d"];
+          const COMPANY = /^[a-z0-9-]{1,64}$/;
+
+          // Cognito groups arrive as "[admin product-a]" or as a list.
+          const groupsOf = (claims) => {
+            const g = claims["cognito:groups"];
+            if (Array.isArray(g)) return g;
+            return String(g || "").replace(/^\[|\]$/g, "").split(/[\s,]+/).filter(Boolean);
+          };
+          const reply = (statusCode, body) => ({
+            statusCode,
+            headers: { "content-type": "application/json", "cache-control": "no-store" },
+            body: JSON.stringify(body),
+          });
+
+          exports.handler = async (event) => {
+            const claims = event.requestContext?.authorizer?.jwt?.claims || {};
+            const product = event.pathParameters?.product;
+            if (!PRODUCTS.includes(product)) return reply(404, { error: "Unknown product" });
+
+            const groups = groupsOf(claims);
+            const admin = groups.includes("admin");
+            if (!admin && !groups.includes(`product-${product}`)) return reply(403, { error: "Not in your plan" });
+
+            // Customers always get their own company. Admins can look at any
+            // customer's company with ?company=..., or their own by default.
+            let company = claims["custom:company"] || "";
+            const asked = event.queryStringParameters?.company;
+            if (admin && asked) company = asked;
+            if (!COMPANY.test(company)) return reply(200, { empty: true });
+
+            const pk = `${company}#${product}`;
+            const [summary, events] = await Promise.all([
+              db.send(new GetCommand({ TableName: process.env.TABLE, Key: { pk, sk: "SUMMARY" } })),
+              db.send(new QueryCommand({
+                TableName: process.env.TABLE,
+                KeyConditionExpression: "pk = :pk AND begins_with(sk, :e)",
+                ExpressionAttributeValues: { ":pk": pk, ":e": "EVENT#" },
+                ScanIndexForward: false,
+                Limit: 20,
+              })),
+            ]);
+            const items = events.Items || [];
+            if (!summary.Item && items.length === 0) return reply(200, { empty: true });
+            return reply(200, {
+              empty: false,
+              updatedAt: summary.Item?.updatedAt || null,
+              tiles: summary.Item?.tiles || [],
+              events: items.map(({ pk: _p, sk: _s, ...rest }) => rest),
+            });
+          };
+
+  ReadFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/datanexus-console-read
+      RetentionInDays: 30
+
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: datanexus-console-api
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, OPTIONS]
+        AllowHeaders: [authorization, content-type]
+        MaxAge: 600
+
+  SignInCheck:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref Api
+      Name: console-sign-in
+      AuthorizerType: JWT
+      IdentitySource: [$request.header.Authorization]
+      JwtConfiguration:
+        Issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPoolId}
+        Audience: [!Ref UserPoolClientId]
+
+  ReadIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt ReadFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  DashboardRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: GET /products/{product}/dashboard
+      AuthorizationType: JWT
+      AuthorizerId: !Ref SignInCheck
+      Target: !Sub integrations/${ReadIntegration}
+
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  ApiCanCallFunction:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ReadFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/GET/products/*
+
+Outputs:
+  ApiUrl:
+    Description: Put this in the GATSBY_CONSOLE_API_URL GitHub secret
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com
+  TableName:
+    Value: !Ref DataTable
