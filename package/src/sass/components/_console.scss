@@ -247,7 +247,7 @@
     h2 { font-size: 19px; color: #222; margin-bottom: 6px; }
     p { font-size: 15px; color: #666; line-height: 1.5; margin-bottom: 12px; }
 
-    &--wide { max-width: 720px; margin-top: 20px; }
+    &--wide { margin-top: 20px; }
   }
 
   &__badge {
@@ -282,7 +282,6 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-    max-width: 1000px;
     align-items: start;
 
     @media (max-width: $bp-large) { grid-template-columns: 1fr; }
@@ -325,7 +324,6 @@
     padding: 24px;
     font-size: 16px;
     color: #555;
-    max-width: 720px;
 
     a { color: $color-secondary; font-weight: 700; }
   }
@@ -360,7 +358,6 @@
   border-top: 6px solid var(--c);
   padding: 34px 40px;
   text-align: center;
-  max-width: 980px;
   font-family: $font-primary;
 
   @media (max-width: $bp-small) { padding: 26px 20px; }

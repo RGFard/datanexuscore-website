@@ -78,6 +78,12 @@
         @media only screen and (max-width: $bp-xlarge) {
           height: auto;
         }
+
+        // Article headers have no text on top, so show the image at full
+        // brightness (the series cards are light and looked grey when dimmed).
+        &--undimmed {
+          filter: none;
+        }
       }
     }
 

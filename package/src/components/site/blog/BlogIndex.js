@@ -5,7 +5,7 @@ import { GatsbyImage, getImage } from "gatsby-plugin-image";
 
 import BlogGrid from "./BlogGrid";
 import Button from "../../general/Button";
-import { readMinutes, byNewest, blogUrl, seriesUrl } from "../../../utils/blogMeta";
+import { readMinutes, byNewest, blogUrl, seriesUrl, articleDate, formatDate } from "../../../utils/blogMeta";
 
 const LATEST_COUNT = 9;
 
@@ -111,7 +111,6 @@ const BlogIndex = () => {
       .sort((a, b) => (a.seriesPart || 0) - (b.seriesPart || 0));
 
   const latest = blogs.slice(0, LATEST_COUNT);
-  const archive = blogs.slice(LATEST_COUNT);
 
   return (
     <div className="blogIndex">
@@ -134,13 +133,19 @@ const BlogIndex = () => {
         </div>
       </section>
 
-      {archive.length > 0 && (
+      {/* The archive always lists every article, newest first. */}
+      {blogs.length > 0 && (
         <section className="blogSection">
-          <SectionTitle title="Archive" subtitle="Earlier articles" />
+          <SectionTitle title="Archive" subtitle="All articles, newest first" />
           <div className="blogArchive">
-            {archive.map((b) => (
+            {blogs.map((b) => (
               <Link key={blogUrl(b)} to={blogUrl(b)} className="blogArchive__row">
-                <span className="blogArchive__title">{b.friendlyTitle}</span>
+                <span className="blogArchive__title">
+                  {b.friendlyTitle}
+                  {articleDate(b) && (
+                    <span className="blogArchive__date">{formatDate(articleDate(b))}</span>
+                  )}
+                </span>
                 <span className="blogArchive__read">Read →</span>
               </Link>
             ))}
