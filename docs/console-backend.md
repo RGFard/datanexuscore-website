@@ -83,3 +83,26 @@ aws dynamodb delete-item --table-name datanexus-console-data \
 
 How the products write this data (an ingest endpoint with per-customer keys) will be
 added when the products are ready to send it.
+
+## Demo account for the AI Safety Guard (product A)
+
+A sign-in that only sees Safety Guard, filled from a plc-fence log. Run in CloudShell
+after the setup above:
+
+```bash
+# 1. The demo user: Safety Guard only, company "demo", fixed password (no email needed).
+aws cognito-idp admin-create-user --user-pool-id "$POOL_ID" --username demo@datanexuscore.com \
+  --user-attributes Name=email,Value=demo@datanexuscore.com Name=email_verified,Value=true Name=custom:company,Value=demo \
+  --message-action SUPPRESS
+aws cognito-idp admin-set-user-password --user-pool-id "$POOL_ID" --username demo@datanexuscore.com \
+  --password 'CHOOSE-A-PASSWORD' --permanent
+aws cognito-idp admin-add-user-to-group --user-pool-id "$POOL_ID" --username demo@datanexuscore.com --group-name product-a
+
+# 2. Its data: the built-in demo (the YouTube demo steps), or a real fence_log.jsonl.
+curl -sO https://raw.githubusercontent.com/RGFard/datanexuscore-website/main/tools/console/load_fence_log.py
+python3 load_fence_log.py --company demo --demo
+# or: upload fence_log.jsonl to CloudShell (Actions > Upload file), then
+# python3 load_fence_log.py --company demo --log fence_log.jsonl
+```
+
+Loading again replaces the demo's Safety Guard rows, so it can be refreshed any time.
