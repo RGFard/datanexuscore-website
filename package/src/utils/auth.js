@@ -113,6 +113,24 @@ export const changePassword = async (oldPassword, newPassword) => {
   await updatePassword({ oldPassword, newPassword });
 };
 
+// Product data for the Console dashboards, from the Console API (see
+// infra/console-api.yaml). The API checks the sign-in token and the user's plan
+// on every request, and only returns their own company's data.
+const API_URL = (process.env.GATSBY_CONSOLE_API_URL || "").replace(/\/$/, "");
+export const hasDataApi = Boolean(API_URL);
+
+export const fetchDashboard = async (productKey) => {
+  if (!API_URL || !configure()) return { empty: true };
+  const { tokens } = await fetchAuthSession();
+  const token = tokens?.idToken?.toString();
+  if (!token) return { empty: true };
+  const res = await fetch(`${API_URL}/products/${encodeURIComponent(productKey)}/dashboard`, {
+    headers: { Authorization: token },
+  });
+  if (!res.ok) throw new Error(`Console API ${res.status}`);
+  return res.json();
+};
+
 export const signOut = async () => {
   configure();
   await amplifySignOut();

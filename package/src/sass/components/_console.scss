@@ -418,3 +418,58 @@
   padding-top: 0;
   padding-bottom: 0;
 }
+
+// A product's dashboard with real data (ProductView in console.js).
+.consoleData {
+  font-family: $font-primary;
+
+  &__loading { color: #778; font-size: 16px; }
+
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  &__tile {
+    background: $color-white;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    border-top: 4px solid var(--c);
+
+    p { font-size: 13px; color: #778; }
+    h3 { font-size: 28px; color: #1d2733; margin: 2px 0; font-weight: 700; }
+    small { font-size: 13px; color: #667; }
+  }
+
+  &__card {
+    background: $color-white;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+
+    h3 { font-size: 16px; color: #1d2733; margin-bottom: 10px; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; color: #889; font-weight: 700; font-size: 12px; padding: 6px; border-bottom: 1px solid #e6eaee; }
+    td { padding: 8px 6px; border-bottom: 1px solid #f0f2f4; color: #333; }
+  }
+
+  &__status {
+    font-weight: 800;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    white-space: nowrap;
+    color: #667;
+    background: #eceff2;
+
+    &.is-good { color: #16794f; background: #d9f4e7; }
+    &.is-warning { color: #8a5a00; background: #fff0c8; }
+    &.is-critical { color: #b42318; background: #fde4e1; }
+  }
+
+  &__updated { margin-top: 12px; font-size: 13px; color: #889; }
+}

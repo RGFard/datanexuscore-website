@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "gatsby";
 
 import "../sass/style.scss";
@@ -180,6 +180,62 @@ const ProductEmpty = ({ product }) => (
   </div>
 );
 
+// A product's dashboard once real data exists: headline numbers, then the latest
+// events. Until then (or if the data can't be loaded) the "No data yet" screen.
+const ProductData = ({ product, data }) => (
+  <div className="consoleData" style={{ "--c": product.color }}>
+    {data.tiles?.length > 0 && (
+      <div className="consoleData__tiles">
+        {data.tiles.map((t) => (
+          <div key={t.label} className="consoleData__tile">
+            <p>{t.label}</p>
+            <h3>{t.value}</h3>
+            {t.note && <small>{t.note}</small>}
+          </div>
+        ))}
+      </div>
+    )}
+    {data.events?.length > 0 && (
+      <div className="consoleData__card">
+        <h3>Latest activity</h3>
+        <table>
+          <thead><tr><th>Time</th><th>What happened</th><th>Details</th><th>Result</th></tr></thead>
+          <tbody>
+            {data.events.map((e, i) => (
+              <tr key={`${e.time}-${i}`}>
+                <td>{e.time ? new Date(e.time).toLocaleString() : ""}</td>
+                <td>{e.title}</td>
+                <td>{e.detail}</td>
+                <td>{e.status && <span className={`consoleData__status is-${e.level || "info"}`}>{e.status}</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+    {data.updatedAt && <p className="consoleData__updated">Updated {new Date(data.updatedAt).toLocaleString()}</p>}
+  </div>
+);
+
+const ProductView = ({ product }) => {
+  const { loadAuth } = useAuth();
+  const [state, setState] = useState({ loading: true, data: null });
+
+  useEffect(() => {
+    let live = true;
+    setState({ loading: true, data: null });
+    loadAuth()
+      .then((auth) => auth.fetchDashboard(product.key))
+      .then((data) => live && setState({ loading: false, data }))
+      .catch(() => live && setState({ loading: false, data: { empty: true, failed: true } }));
+    return () => { live = false; };
+  }, [product.key, loadAuth]);
+
+  if (state.loading) return <p className="consoleData__loading">Loading…</p>;
+  if (!state.data || state.data.empty) return <ProductEmpty product={product} />;
+  return <ProductData product={product} data={state.data} />;
+};
+
 // Cognito's password rules, checked as you type.
 const PASSWORD_RULES = [
   ["8+ characters", (v) => v.length >= 8],
@@ -301,7 +357,7 @@ const Dashboard = ({ user, hash }) => {
               <h1 className="consoleApp__title">{current.name}</h1>
               <span className="consoleApp__badge">Pilot active</span>
             </div>
-            <ProductEmpty product={current} />
+            <ProductView product={current} />
           </>
         )}
 

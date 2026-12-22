@@ -38,6 +38,7 @@ jobs:
           # aren't set, /console/ says sign-in isn't switched on yet.
           GATSBY_COGNITO_USER_POOL_ID: ${{ secrets.GATSBY_COGNITO_USER_POOL_ID }}
           GATSBY_COGNITO_CLIENT_ID: ${{ secrets.GATSBY_COGNITO_CLIENT_ID }}
+          GATSBY_CONSOLE_API_URL: ${{ secrets.GATSBY_CONSOLE_API_URL }}
 
       - uses: shinyinc/action-aws-cli@v1.2
       # Pages and page data must be re-checked on every visit, or returning visitors
